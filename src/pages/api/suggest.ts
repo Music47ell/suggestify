@@ -81,8 +81,8 @@ export async function POST({ request }: APIContext) {
 				city: city,
 				country: country,
 				flag: getFlagEmoji(country),
-				latitude: latitude ? latitude.toString() : null,
-				longitude: longitude ? longitude.toString() : null,
+				latitude: latitude ? parseFloat(latitude) : null,
+				longitude: longitude ? parseFloat(longitude) : null,
 				recorded_at: new Date(),
 			});
 		}

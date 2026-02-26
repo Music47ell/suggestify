@@ -1,10 +1,10 @@
 import type React from "react";
 import { useState, useEffect } from "react";
 import AllSuggestions from "../components/all-suggestions";
-import type { Song } from "../types/song";
+import type { Suggestion } from "../types/suggestion";
 
 export default function Suggestions() {
-	const [previousSuggestions, setPreviousSuggestions] = useState<Song[]>([]);
+	const [previousSuggestions, setPreviousSuggestions] = useState<Suggestion[]>([]);
 	const [isSuggestionsLoading, setIsSuggestionsLoading] = useState(true);
 
 	useEffect(() => {
@@ -51,12 +51,7 @@ export default function Suggestions() {
 				</header>
 
 				<AllSuggestions
-					suggestions={previousSuggestions.map((song) => ({
-						track_title: song.title,
-						artist_name: song.artist,
-						album_name: song.album,
-						...song,
-					}))}
+					suggestions={previousSuggestions}
 					isLoading={isSuggestionsLoading}
 				/>
 			</div>

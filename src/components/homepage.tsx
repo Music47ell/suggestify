@@ -6,6 +6,7 @@ import SongCard from "./song-card";
 import SuggestionModal from "./suggestion-modal";
 import PreviousSuggestions from "./previous-suggestions";
 import type { Song } from "../types/song";
+import type { Suggestion } from "../types/suggestion";
 
 export default function PublicPlaylist() {
 	const [query, setQuery] = useState("");
@@ -20,7 +21,7 @@ export default function PublicPlaylist() {
 	);
 	const [showModal, setShowModal] = useState(false);
 	const [suggestedSong, setSuggestedSong] = useState<Song | null>(null);
-	const [previousSuggestions, setPreviousSuggestions] = useState<Song[]>([]);
+	const [previousSuggestions, setPreviousSuggestions] = useState<Suggestion[]>([]);
 	const [isSuggestionsLoading, setIsSuggestionsLoading] = useState(true);
 
 	useEffect(() => {
@@ -219,12 +220,7 @@ export default function PublicPlaylist() {
 				)}
 
 				<PreviousSuggestions
-					suggestions={previousSuggestions.map((song) => ({
-						track_title: song.title,
-						artist_name: song.artist,
-						album_name: song.album,
-						...song,
-					}))}
+					suggestions={previousSuggestions}
 					isLoading={isSuggestionsLoading}
 				/>
 

@@ -11,21 +11,10 @@ interface SuggestionModalProps {
 function generateMathProblem() {
 	const num1 = Math.floor(Math.random() * 10) + 1;
 	const num2 = Math.floor(Math.random() * 10) + 1;
-	const operators = ["+"];
-	const operator = operators[Math.floor(Math.random() * operators.length)];
-
-	let result;
-	switch (operator) {
-		case "+":
-			result = num1 + num2;
-			break;
-		default:
-			result = num1 + num2;
-	}
 
 	return {
-		text: `${num1} ${operator} ${num2} = ?`,
-		answer: result.toString(),
+		text: `${num1} + ${num2} = ?`,
+		answer: (num1 + num2).toString(),
 	};
 }
 
@@ -100,7 +89,7 @@ export default function SuggestionModal({
 				<div className="p-4">
 					<div className="flex items-center gap-3 mb-4">
 						<img
-							src={`https://wsrv.nl/?url=${song.cover}` || "/placeholder.svg"}
+							src={song.cover ? `https://wsrv.nl/?url=${song.cover}` : "/placeholder.svg"}
 							alt={song.name}
 							className="w-16 h-16 object-cover rounded-md"
 						/>

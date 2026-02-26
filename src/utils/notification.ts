@@ -9,7 +9,7 @@ export default async function sendNtfyNotification(songData: SongData) {
 	const ntfyTopic = import.meta.env.NTFY_TOPIC;
 	const ntfyToken = import.meta.env.NTFY_TOKEN;
 
-	if (!ntfyTopic || !ntfyToken) {
+	if (!ntfyUrl || !ntfyTopic || !ntfyToken) {
 		console.error("NTFY configuration missing");
 		return;
 	}

@@ -37,7 +37,7 @@ export default function SongCard({
 				<div className="flex items-center gap-4">
 					<div className="relative min-w-16 h-16 overflow-hidden rounded-md">
 						<img
-							src={`https://wsrv.nl/?url=${song.cover}` || "/placeholder.svg"}
+							src={song.cover ? `https://wsrv.nl/?url=${song.cover}` : "/placeholder.svg"}
 							alt={song.name}
 							className="w-full h-full object-cover"
 						/>

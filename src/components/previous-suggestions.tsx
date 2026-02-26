@@ -1,15 +1,4 @@
-interface Suggestion {
-	track_title: string;
-	artist_name: string;
-	album_name: string;
-	link: string;
-	cover_url?: string;
-	geolocation?: {
-		flag: string;
-		city: string;
-		country: string;
-	};
-}
+import type { Suggestion } from "../types/suggestion";
 
 interface PreviousSuggestionsProps {
 	suggestions: Suggestion[] | undefined;
@@ -54,8 +43,7 @@ export default function PreviousSuggestions({
 							<div className="flex items-start flex-1 w-full">
 								<img
 									src={
-										`https://wsrv.nl/?url=${song.cover_url}` ||
-										"/placeholder.svg"
+										song.cover_url ? `https://wsrv.nl/?url=${song.cover_url}` : "/placeholder.svg"
 									}
 									alt={song.track_title}
 									className="w-16 h-16 rounded-md object-cover mr-3 flex-shrink-0 self-center"
