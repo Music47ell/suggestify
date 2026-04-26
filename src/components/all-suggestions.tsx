@@ -1,15 +1,4 @@
-interface Suggestion {
-	track_title: string;
-	artist_name: string;
-	album_name: string;
-	link: string;
-	cover_url?: string;
-	geolocation?: {
-		flag: string;
-		city: string;
-		country: string;
-	};
-}
+import type { Suggestion } from "../types/suggestion";
 
 interface AllSuggestionsProps {
 	suggestions: Suggestion[] | undefined;
@@ -25,7 +14,7 @@ export default function AllSuggestions({
 	isLoading,
 }: AllSuggestionsProps) {
 	const suggestionArray = Array.isArray(suggestions)
-		? suggestions.reverse()
+		? suggestions.slice().reverse()
 		: [];
 
 	return (
@@ -54,11 +43,10 @@ export default function AllSuggestions({
 							<div className="flex items-start flex-1 w-full">
 								<img
 									src={
-										`https://wsrv.nl/?url=${song.cover_url}` ||
-										"/placeholder.svg"
+										song.cover_url ? `https://wsrv.nl/?url=${song.cover_url}` : "/placeholder.svg"
 									}
 									alt={song.track_title}
-									className="w-16 h-16 rounded-md object-cover mr-3 flex-shrink-0 self-center"
+									className="w-24 h-24 rounded-md object-cover mr-3 flex-shrink-0 self-center"
 								/>
 								<div className="flex-1 min-w-0">
 									<a
@@ -94,9 +82,17 @@ export default function AllSuggestions({
 				</div>
 			)}
 			<div className="text-center mt-4">
-				<a href="/" className="text-red-400 hover:text-red-300 hover:underline">
-					Go back
-				</a>
+				<div className="flex items-center justify-center gap-4">
+					<a href="/" className="text-red-400 hover:text-red-300 hover:underline">
+						Go back
+					</a>
+					<a
+						href="/stats"
+						className="text-red-400 hover:text-red-300 hover:underline"
+					>
+						View stats
+					</a>
+				</div>
 			</div>
 		</div>
 	);

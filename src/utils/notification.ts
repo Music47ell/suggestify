@@ -4,12 +4,21 @@ interface SongData {
 	link?: string;
 }
 
-export default async function sendNtfyNotification(songData: SongData) {
-	const ntfyUrl = import.meta.env.NTFY_URL;
-	const ntfyTopic = import.meta.env.NTFY_TOPIC;
-	const ntfyToken = import.meta.env.NTFY_TOKEN;
+interface NtfyConfig {
+	url?: string;
+	topic?: string;
+	token?: string;
+}
 
-	if (!ntfyTopic || !ntfyToken) {
+export default async function sendNtfyNotification(
+	songData: SongData,
+	config: NtfyConfig
+) {
+	const ntfyUrl = config.url;
+	const ntfyTopic = config.topic;
+	const ntfyToken = config.token;
+
+	if (!ntfyUrl || !ntfyTopic || !ntfyToken) {
 		console.error("NTFY configuration missing");
 		return;
 	}
