@@ -48,6 +48,17 @@ export default function Suggestions() {
 					<p className="text-red-400 italic">
 						Discover and share the most brutal tunes
 					</p>
+					<div className="mt-3 flex items-center justify-center gap-4 text-sm">
+						<a href="/" className="text-red-300 hover:text-red-200 hover:underline">
+							Search
+						</a>
+						<a
+							href="/stats"
+							className="text-red-300 hover:text-red-200 hover:underline"
+						>
+							Stats
+						</a>
+					</div>
 				</header>
 
 				<AllSuggestions

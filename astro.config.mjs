@@ -4,7 +4,6 @@ import { defineConfig } from "astro/config";
 import react from "@astrojs/react";
 import cloudflare from "@astrojs/cloudflare";
 import tailwindcss from "@tailwindcss/vite";
-import db from "@astrojs/db";
 
 // https://astro.build/config
 export default defineConfig({
@@ -15,14 +14,6 @@ export default defineConfig({
 		format: "file",
 	},
 	vite: {
-		define: {
-			"process.env.ASTRO_DB_REMOTE_URL": JSON.stringify(
-				process.env.ASTRO_DB_REMOTE_URL
-			),
-			"process.env.ASTRO_DB_APP_TOKEN": JSON.stringify(
-				process.env.ASTRO_DB_APP_TOKEN
-			),
-		},
 		plugins: [tailwindcss()],
 		resolve: {
 			alias: import.meta.env.PROD && {
@@ -30,7 +21,7 @@ export default defineConfig({
 			},
 		},
 	},
-	integrations: [react(), db()],
+	integrations: [react()],
 	adapter: cloudflare({
 		imageService: "passthrough",
 	}),
