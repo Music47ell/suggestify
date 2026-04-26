@@ -9,7 +9,7 @@ interface SongCardProps {
 	duration: number;
 	songTime: number;
 	onPlay: () => void;
-	onSeek: (e: React.ChangeEvent<HTMLInputElement>) => void;
+	onSeek: (songId: number, e: React.ChangeEvent<HTMLInputElement>) => void;
 	onAdd: () => void;
 	isPlaying: boolean;
 }
@@ -35,7 +35,7 @@ export default function SongCard({
 		<div className="bg-zinc-800 rounded-lg overflow-hidden border border-red-500/50 hover:border-red-500 transition-all">
 			<div className="p-4 flex flex-col gap-3">
 				<div className="flex items-center gap-4">
-					<div className="relative min-w-16 h-16 overflow-hidden rounded-md">
+					<div className="relative min-w-24 h-24 overflow-hidden rounded-md">
 						<img
 							src={song.cover ? `https://wsrv.nl/?url=${song.cover}` : "/placeholder.svg"}
 							alt={song.name}
@@ -76,11 +76,8 @@ export default function SongCard({
 							max={isActive ? duration : 30}
 							step="0.1"
 							value={isActive ? currentTime : songTime}
-							onChange={isActive ? onSeek : undefined}
-							disabled={!isActive}
-							className={`absolute top-0 left-0 w-full h-full opacity-0 cursor-pointer ${
-								!isActive ? "pointer-events-none" : ""
-							}`}
+							onChange={(e) => onSeek(song.id, e)}
+							className="absolute top-0 left-0 w-full h-full opacity-0 cursor-pointer"
 						/>
 					</div>
 					<div className="flex justify-between text-xs text-red-400/70">

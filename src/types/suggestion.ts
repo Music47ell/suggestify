@@ -1,4 +1,5 @@
 export interface Suggestion {
+	track_id?: number;
 	track_title: string;
 	artist_name: string;
 	album_name: string;

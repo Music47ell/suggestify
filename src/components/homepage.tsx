@@ -23,6 +23,7 @@ export default function PublicPlaylist() {
 	const [suggestedSong, setSuggestedSong] = useState<Song | null>(null);
 	const [previousSuggestions, setPreviousSuggestions] = useState<Suggestion[]>([]);
 	const [isSuggestionsLoading, setIsSuggestionsLoading] = useState(true);
+	const [hasSearched, setHasSearched] = useState(false);
 
 	useEffect(() => {
 		const fetchPreviousSuggestions = async () => {
@@ -52,10 +53,14 @@ export default function PublicPlaylist() {
 	}, []);
 
 	const searchSongs = async () => {
-		if (!query) return;
+		const normalizedQuery = query.trim();
+		if (!normalizedQuery) return;
 		setIsLoading(true);
+		setHasSearched(true);
 		try {
-			const response = await fetch(`/api/search/${query}`);
+			const response = await fetch(
+				`/api/search/${encodeURIComponent(normalizedQuery)}`
+			);
 			const songs: Song[] = await response.json();
 			setResults(songs);
 		} catch (error) {
@@ -77,11 +82,20 @@ export default function PublicPlaylist() {
 
 		setQuery("");
 		setResults([]);
+		setHasSearched(false);
 
 		closeModal();
 	};
 
 	const closeModal = () => {
+		if (audio) {
+			audio.pause();
+			audio.removeAttribute("src");
+			audio.load();
+			setAudio(null);
+		}
+		setCurrentSong(null);
+		setCurrentTime(0);
 		setShowModal(false);
 		setSuggestedSong(null);
 	};
@@ -116,22 +130,31 @@ export default function PublicPlaylist() {
 		});
 		newAudio.addEventListener("ended", () => {
 			setCurrentTime(0);
+			setSeekPositions((prev) => {
+				const updated = new Map(prev);
+				updated.set(song.id, 0);
+				return updated;
+			});
 			setCurrentSong(null);
 			setAudio(null);
 		});
 	};
 
-	const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
-		if (audio && currentSong) {
-			const time = Number.parseFloat(e.target.value);
+	const handleSeek = (
+		songId: number,
+		e: React.ChangeEvent<HTMLInputElement>
+	) => {
+		const time = Number.parseFloat(e.target.value);
+		if (audio && currentSong?.id === songId) {
 			audio.currentTime = time;
 			setCurrentTime(time);
-			setSeekPositions((prev) => {
-				const updated = new Map(prev);
-				updated.set(currentSong.id, time);
-				return updated;
-			});
 		}
+
+		setSeekPositions((prev) => {
+			const updated = new Map(prev);
+			updated.set(songId, time);
+			return updated;
+		});
 	};
 
 	useEffect(() => {
@@ -159,6 +182,7 @@ export default function PublicPlaylist() {
 		setQuery("");
 		setResults([]);
 		setIsLoading(false);
+		setHasSearched(false);
 		if (audio) {
 			audio.pause();
 			setAudio(null);
@@ -187,6 +211,20 @@ export default function PublicPlaylist() {
 					<p className="text-red-400 italic">
 						Discover and share the most brutal tunes
 					</p>
+					<div className="mt-3 flex items-center justify-center gap-4 text-sm">
+						<a
+							href="/all"
+							className="text-red-300 hover:text-red-200 hover:underline"
+						>
+							All Suggestions
+						</a>
+						<a
+							href="/stats"
+							className="text-red-300 hover:text-red-200 hover:underline"
+						>
+							Stats
+						</a>
+					</div>
 				</header>
 				<SearchBar
 					query={query}
@@ -218,6 +256,16 @@ export default function PublicPlaylist() {
 						))}
 					</div>
 				)}
+				{hasSearched && !isLoading && results.length === 0 && (
+					<div className="mb-8 bg-zinc-800 border border-red-500/40 rounded-lg p-4 text-center">
+						<p className="text-red-300 font-medium">
+							No songs found for &quot;{query.trim()}&quot;.
+						</p>
+						<p className="text-sm text-red-300/70 mt-1">
+							Try a shorter query or a different spelling.
+						</p>
+					</div>
+				)}
 
 				<PreviousSuggestions
 					suggestions={previousSuggestions}
@@ -236,22 +284,11 @@ export default function PublicPlaylist() {
 			<footer className="bg-zinc-800 py-4 mt-auto">
 				<div className="max-w-3xl mx-auto px-6 flex justify-center space-x-6">
 					<a
-						href="https://pages.cloudflare.com/"
+						href="https://workers.cloudflare.com/"
 						target="_blank"
 						className="text-gray-400 hover:text-white"
 					>
-						<svg
-							className="h-6 w-6"
-							role="img"
-							viewBox="0 0 24 24"
-							xmlns="http://www.w3.org/2000/svg"
-						>
-							<title>Cloudflare Pages</title>
-							<path
-								fill="#F38020"
-								d="M10.715 14.32H5.442l-.64-1.203L13.673 0l1.397.579-1.752 9.112h5.24l.648 1.192L10.719 24l-1.412-.54ZM4.091 5.448a.5787.5787 0 1 1 0-1.1574.5787.5787 0 0 1 0 1.1574zm1.543 0a.5787.5787 0 1 1 0-1.1574.5787.5787 0 0 1 0 1.1574zm1.544 0a.5787.5787 0 1 1 0-1.1574.5787.5787 0 0 1 0 1.1574zm8.657-2.7h5.424l.772.771v16.975l-.772.772h-7.392l.374-.579h6.779l.432-.432V3.758l-.432-.432h-4.676l-.552 2.85h-.59l.529-2.877.108-.552ZM2.74 21.265l-.772-.772V3.518l.772-.771h7.677l-.386.579H2.98l-.432.432v16.496l.432.432h5.586l-.092.579zm1.157-1.93h3.28l-.116.58h-3.55l-.192-.193v-3.473l.578 1.158zm13.117 0 .579.58H14.7l.385-.58z"
-							/>
-						</svg>
+						<svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" className="h-6 w-6"><title>Cloudflare Workers</title><path fill="#F38020" d="m8.213.063 8.879 12.136-8.67 11.739h2.476l8.665-11.735-8.89-12.14Zm4.728 0 9.02 11.992-9.018 11.883h2.496L24 12.656v-1.199L15.434.063ZM7.178 2.02.01 11.398l-.01 1.2 7.203 9.644 1.238-1.676-6.396-8.556 6.361-8.313Z"/></svg>
 					</a>
 
 					<a
@@ -312,13 +349,6 @@ export default function PublicPlaylist() {
 							/>
 						</svg>
 					</a>
-				</div>
-				<div className="mt-2 text-center text-xs text-white">
-					&copy; 2025 Suggestify, by:{" "}
-					<a className="text-red-500" href="https://ahmetalmaz.com/">
-						Ahmet ALMAZ
-					</a>
-					. All rights reserved.
 				</div>
 			</footer>
 		</div>
