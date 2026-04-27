@@ -1,4 +1,10 @@
 {
   "name": "suggestify",
-  "compatibility_date": "2026-04-17"
+  "compatibility_date": "2026-04-17",
+  "routes": [
+    {
+      "pattern": "suggestify.ahmetalmaz.com",
+      "custom_domain": true
+    }
+  ]
 }
